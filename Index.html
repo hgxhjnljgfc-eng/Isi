@@ -1,0 +1,1516 @@
+<!doctype html>
+
+<html lang="ar" dir="rtl">  
+ <head>  
+  <meta charset="UTF-8">  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">  
+  <title>School Connect App</title>  
+  <script src="https://cdn.tailwindcss.com"></script>  
+  <script src="/_sdk/element_sdk.js"></script><!-- Firebase SDK -->  
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>  
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>  
+  <style>  
+    * {  
+      -webkit-tap-highlight-color: transparent;  
+    }  body {  
+  box-sizing: border-box;  
+  margin: 0;  
+  padding: 0;  
+  height: 100%;  
+  overflow: hidden;  
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;  
+}  
+  
+html {  
+  height: 100%;  
+}  
+  
+.app-container {  
+  height: 100%;  
+  display: flex;  
+  flex-direction: column;  
+  background: #f8fafc;  
+}  
+  
+/* Header */  
+.mobile-header {  
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);  
+  padding: 12px 16px;  
+  padding-top: max(12px, env(safe-area-inset-top));  
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);  
+}  
+  
+.header-top {  
+  display: flex;  
+  justify-content: space-between;  
+  align-items: center;  
+}  
+  
+.app-logo {  
+  display: flex;  
+  align-items: center;  
+  gap: 10px;  
+}  
+  
+.app-icon {  
+  font-size: 32px;  
+  animation: float 3s ease-in-out infinite;  
+}  
+  
+@keyframes float {  
+  0%, 100% { transform: translateY(0px); }  
+  50% { transform: translateY(-8px); }  
+}  
+  
+.app-info h1 {  
+  font-size: 18px;  
+  font-weight: 700;  
+  margin: 0;  
+  color: white;  
+}  
+  
+.app-info p {  
+  font-size: 11px;  
+  margin: 2px 0 0 0;  
+  opacity: 0.9;  
+  color: white;  
+}  
+  
+.header-actions {  
+  display: flex;  
+  gap: 8px;  
+  align-items: center;  
+}  
+  
+.icon-btn {  
+  width: 40px;  
+  height: 40px;  
+  border-radius: 50%;  
+  background: rgba(255,255,255,0.2);  
+  border: none;  
+  display: flex;  
+  align-items: center;  
+  justify-content: center;  
+  cursor: pointer;  
+  transition: all 0.2s;  
+  position: relative;  
+  color: white;  
+  font-size: 20px;  
+}  
+  
+.icon-btn:active {  
+  transform: scale(0.9);  
+  background: rgba(255,255,255,0.3);  
+}  
+  
+.notification-badge {  
+  position: absolute;  
+  top: -2px;  
+  right: -2px;  
+  background: #ef4444;  
+  color: white;  
+  border-radius: 50%;  
+  min-width: 18px;  
+  height: 18px;  
+  font-size: 10px;  
+  display: flex;  
+  align-items: center;  
+  justify-content: center;  
+  font-weight: bold;  
+  padding: 0 4px;  
+  border: 2px solid #667eea;  
+  animation: pulse 2s infinite;  
+}  
+  
+@keyframes pulse {  
+  0%, 100% { transform: scale(1); }  
+  50% { transform: scale(1.15); }  
+}  
+  
+.sync-badge {  
+  display: flex;  
+  align-items: center;  
+  gap: 4px;  
+  background: rgba(255,255,255,0.2);  
+  padding: 6px 12px;  
+  border-radius: 15px;  
+  font-size: 11px;  
+  color: white;  
+  font-weight: 600;  
+}  
+  
+.sync-indicator {  
+  width: 6px;  
+  height: 6px;  
+  border-radius: 50%;  
+  background: #10b981;  
+  animation: pulse 2s infinite;  
+}  
+  
+.sync-indicator.syncing {  
+  background: #f59e0b;  
+}  
+  
+/* Main Content */  
+.main-content {  
+  flex: 1;  
+  overflow-y: auto;  
+  overflow-x: hidden;  
+  padding: 16px;  
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));  
+  -webkit-overflow-scrolling: touch;  
+}  
+  
+.main-content::-webkit-scrollbar {  
+  display: none;  
+}  
+  
+/* Bottom Navigation */  
+.bottom-nav {  
+  position: fixed;  
+  bottom: 0;  
+  left: 0;  
+  right: 0;  
+  background: white;  
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.1);  
+  display: flex;  
+  justify-content: space-around;  
+  padding: 8px 0;  
+  padding-bottom: max(8px, env(safe-area-inset-bottom));  
+  z-index: 100;  
+}  
+  
+.nav-item {  
+  display: flex;  
+  flex-direction: column;  
+  align-items: center;  
+  gap: 4px;  
+  padding: 8px 12px;  
+  border: none;  
+  background: none;  
+  cursor: pointer;  
+  transition: all 0.2s;  
+  flex: 1;  
+  max-width: 80px;  
+  position: relative;  
+  color: #94a3b8;  
+}  
+  
+.nav-item:active {  
+  transform: scale(0.95);  
+}  
+  
+.nav-item .icon {  
+  font-size: 24px;  
+  transition: all 0.2s;  
+}  
+  
+.nav-item .label {  
+  font-size: 10px;  
+  font-weight: 500;  
+  transition: all 0.2s;  
+}  
+  
+.nav-item.active {  
+  color: #667eea;  
+}  
+  
+.nav-item.active .icon {  
+  transform: scale(1.2);  
+}  
+  
+.nav-item.active .label {  
+  font-weight: 700;  
+}  
+  
+.nav-item.active::before {  
+  content: '';  
+  position: absolute;  
+  top: 0;  
+  left: 50%;  
+  transform: translateX(-50%);  
+  width: 30px;  
+  height: 3px;  
+  border-radius: 0 0 3px 3px;  
+  background: #667eea;  
+}  
+  
+/* FAB */  
+.fab {  
+  position: fixed;  
+  bottom: calc(80px + env(safe-area-inset-bottom));  
+  left: 16px;  
+  width: 56px;  
+  height: 56px;  
+  border-radius: 50%;  
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);  
+  color: white;  
+  border: none;  
+  font-size: 28px;  
+  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);  
+  cursor: pointer;  
+  transition: all 0.3s;  
+  z-index: 90;  
+  display: flex;  
+  align-items: center;  
+  justify-content: center;  
+}  
+  
+.fab:active {  
+  transform: scale(0.9);  
+}  
+  
+.fab.hidden {  
+  transform: scale(0);  
+  opacity: 0;  
+  pointer-events: none;  
+}  
+  
+/* Cards */  
+.card {  
+  background: white;  
+  border-radius: 16px;  
+  padding: 16px;  
+  margin-bottom: 12px;  
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);  
+}  
+  
+.stat-card {  
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);  
+  color: white;  
+  border-radius: 16px;  
+  padding: 20px;  
+  margin-bottom: 12px;  
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);  
+}  
+  
+.stat-card .stat-icon {  
+  font-size: 40px;  
+  margin-bottom: 8px;  
+  opacity: 0.9;  
+}  
+  
+.stat-card .stat-value {  
+  font-size: 36px;  
+  font-weight: 700;  
+  margin: 8px 0;  
+}  
+  
+.stat-card .stat-label {  
+  font-size: 13px;  
+  opacity: 0.9;  
+}  
+  
+/* Quick Actions */  
+.quick-actions {  
+  display: grid;  
+  grid-template-columns: repeat(3, 1fr);  
+  gap: 12px;  
+  margin-bottom: 16px;  
+}  
+  
+.quick-action {  
+  background: white;  
+  border-radius: 16px;  
+  padding: 16px 12px;  
+  text-align: center;  
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);  
+  transition: all 0.2s;  
+  cursor: pointer;  
+}  
+  
+.quick-action:active {  
+  transform: scale(0.95);  
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);  
+}  
+  
+.quick-action .icon {  
+  font-size: 36px;  
+  margin-bottom: 8px;  
+}  
+  
+.quick-action .title {  
+  font-size: 13px;  
+  font-weight: 600;  
+  color: #1e293b;  
+}  
+  
+/* List Items */  
+.list-item {  
+  background: white;  
+  border-radius: 12px;  
+  padding: 16px;  
+  margin-bottom: 12px;  
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);  
+  position: relative;  
+}  
+  
+.list-item-header {  
+  display: flex;  
+  justify-content: space-between;  
+  align-items: flex-start;  
+  margin-bottom: 8px;  
+}  
+  
+.list-item-badge {  
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);  
+  color: white;  
+  padding: 4px 12px;  
+  border-radius: 12px;  
+  font-size: 12px;  
+  font-weight: 600;  
+}  
+  
+.list-item-title {  
+  font-size: 16px;  
+  font-weight: 600;  
+  margin: 8px 0;  
+  color: #1e293b;  
+}  
+  
+.list-item-description {  
+  font-size: 13px;  
+  color: #64748b;  
+  line-height: 1.5;  
+  margin-bottom: 8px;  
+}  
+  
+.list-item-footer {  
+  display: flex;  
+  justify-content: space-between;  
+  align-items: center;  
+  margin-top: 12px;  
+  padding-top: 12px;  
+  border-top: 1px solid #f1f5f9;  
+  font-size: 12px;  
+  color: #94a3b8;  
+}  
+  
+.urgent-badge {  
+  background: #fef2f2;  
+  color: #ef4444;  
+  padding: 4px 8px;  
+  border-radius: 8px;  
+  font-size: 11px;  
+  font-weight: 700;  
+  display: inline-flex;  
+  align-items: center;  
+  gap: 4px;  
+}  
+  
+/* Modal */  
+.modal-overlay {  
+  position: fixed;  
+  top: 0;  
+  left: 0;  
+  right: 0;  
+  bottom: 0;  
+  background: rgba(0,0,0,0.6);  
+  display: flex;  
+  align-items: flex-end;  
+  justify-content: center;  
+  z-index: 999;  
+  animation: fadeIn 0.2s ease-out;  
+}  
+  
+@keyframes fadeIn {  
+  from { opacity: 0; }  
+  to { opacity: 1; }  
+}  
+  
+.modal-content {  
+  background: white;  
+  border-radius: 20px 20px 0 0;  
+  padding: 24px;  
+  padding-bottom: max(24px, env(safe-area-inset-bottom));  
+  width: 100%;  
+  max-height: 85%;  
+  overflow-y: auto;  
+  animation: slideUpModal 0.3s ease-out;  
+}  
+  
+@keyframes slideUpModal {  
+  from { transform: translateY(100%); }  
+  to { transform: translateY(0); }  
+}  
+  
+.modal-header {  
+  display: flex;  
+  justify-content: space-between;  
+  align-items: center;  
+  margin-bottom: 20px;  
+  padding-bottom: 16px;  
+  border-bottom: 2px solid #f1f5f9;  
+}  
+  
+.modal-title {  
+  font-size: 20px;  
+  font-weight: 700;  
+  color: #1e293b;  
+}  
+  
+.close-btn {  
+  width: 32px;  
+  height: 32px;  
+  border-radius: 50%;  
+  background: #f1f5f9;  
+  border: none;  
+  font-size: 20px;  
+  display: flex;  
+  align-items: center;  
+  justify-content: center;  
+  cursor: pointer;  
+  color: #64748b;  
+}  
+  
+.close-btn:active {  
+  background: #e2e8f0;  
+}  
+  
+/* Forms */  
+.form-group {  
+  margin-bottom: 16px;  
+}  
+  
+.form-label {  
+  display: block;  
+  font-size: 13px;  
+  font-weight: 600;  
+  margin-bottom: 8px;  
+  color: #334155;  
+}  
+  
+.form-input {  
+  width: 100%;  
+  padding: 12px 16px;  
+  border: 2px solid #e2e8f0;  
+  border-radius: 12px;  
+  font-size: 15px;  
+  transition: all 0.2s;  
+  box-sizing: border-box;  
+  font-family: inherit;  
+}  
+  
+.form-input:focus {  
+  outline: none;  
+  border-color: #667eea;  
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);  
+}  
+  
+/* Buttons */  
+.btn {  
+  padding: 14px 24px;  
+  border-radius: 12px;  
+  border: none;  
+  font-size: 15px;  
+  font-weight: 600;  
+  cursor: pointer;  
+  transition: all 0.2s;  
+  width: 100%;  
+  font-family: inherit;  
+}  
+  
+.btn-primary {  
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);  
+  color: white;  
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);  
+}  
+  
+.btn-primary:active {  
+  transform: scale(0.98);  
+}  
+  
+.btn-secondary {  
+  background: #f1f5f9;  
+  color: #334155;  
+}  
+  
+.btn-secondary:active {  
+  background: #e2e8f0;  
+}  
+  
+.btn-danger {  
+  background: #ef4444;  
+  color: white;  
+}  
+  
+.btn-danger:active {  
+  background: #dc2626;  
+}  
+  
+.btn-group {  
+  display: flex;  
+  gap: 8px;  
+}  
+  
+.btn-group .btn {  
+  flex: 1;  
+}  
+  
+/* Toast */  
+.toast {  
+  position: fixed;  
+  bottom: calc(90px + env(safe-area-inset-bottom));  
+  left: 50%;  
+  transform: translateX(-50%);  
+  background: #10b981;  
+  color: white;  
+  padding: 12px 20px;  
+  border-radius: 25px;  
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);  
+  z-index: 1000;  
+  animation: slideUp 0.3s ease-out;  
+  font-size: 14px;  
+  max-width: 90%;  
+  text-align: center;  
+  font-weight: 500;  
+}  
+  
+@keyframes slideUp {  
+  from {  
+    transform: translateX(-50%) translateY(100px);  
+    opacity: 0;  
+  }  
+  to {  
+    transform: translateX(-50%) translateY(0);  
+    opacity: 1;  
+  }  
+}  
+  
+.toast.error {  
+  background: #ef4444;  
+}  
+  
+/* Loading Spinner */  
+.loading-spinner {  
+  border: 3px solid rgba(255,255,255,0.3);  
+  border-top: 3px solid white;  
+  border-radius: 50%;  
+  width: 16px;  
+  height: 16px;  
+  animation: spin 0.8s linear infinite;  
+  display: inline-block;  
+  margin-left: 8px;  
+  vertical-align: middle;  
+}  
+  
+@keyframes spin {  
+  0% { transform: rotate(0deg); }  
+  100% { transform: rotate(360deg); }  
+}  
+  
+/* Empty State */  
+.empty-state {  
+  text-align: center;  
+  padding: 60px 20px;  
+}  
+  
+.empty-state .icon {  
+  font-size: 64px;  
+  margin-bottom: 16px;  
+  opacity: 0.5;  
+}  
+  
+.empty-state .title {  
+  font-size: 18px;  
+  font-weight: 600;  
+  margin-bottom: 8px;  
+  color: #334155;  
+}  
+  
+.empty-state .subtitle {  
+  font-size: 14px;  
+  color: #94a3b8;  
+  line-height: 1.5;  
+}  
+  
+/* Delete Confirm */  
+.delete-confirm {  
+  background: #ef4444 !important;  
+  animation: shake 0.5s ease;  
+}  
+  
+@keyframes shake {  
+  0%, 100% { transform: translateX(0); }  
+  25% { transform: translateX(-5px); }  
+  75% { transform: translateX(5px); }  
+}  
+  
+.hidden {  
+  display: none !important;  
+}  
+  
+/* Role Badge */  
+.role-badge {  
+  background: rgba(255,255,255,0.2);  
+  padding: 6px 12px;  
+  border-radius: 12px;  
+  font-size: 11px;  
+  color: white;  
+  font-weight: 600;  
+}
+
+  </style>  
+  <style>@view-transition { navigation: auto; }</style>  
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>  
+ </head>  
+ <body>  
+  <div class="app-container"><!-- Mobile Header -->  
+   <header class="mobile-header">  
+    <div class="header-top">  
+     <div class="app-logo">  
+      <div class="app-icon">  
+       🎓  
+      </div>  
+      <div class="app-info">  
+       <h1 id="app-title">School Connect</h1>  
+       <p id="app-tagline">Stay connected</p>  
+      </div>  
+     </div>  
+     <div class="header-actions">  
+      <div class="sync-badge"><span id="sync-indicator" class="sync-indicator"></span> <span id="sync-status">متصل</span>  
+      </div><button class="icon-btn" id="notif-bell"> 🔔 <span id="notif-badge" class="notification-badge hidden">0</span> </button>  
+     </div>  
+    </div>  
+   </header><!-- Main Content -->  
+   <main class="main-content"><!-- Dashboard View -->  
+    <div id="view-dashboard" class="view-content">  
+     <h2 id="welcome-message" style="font-size: 24px; font-weight: 700; margin-bottom: 16px; color: #1e293b;">👋 مرحباً بك</h2>  
+     <p id="dashboard-description" style="font-size: 14px; color: #64748b; margin-bottom: 20px;">مركزك الموحد لجميع الأنشطة المدرسية</p><!-- Stats -->  
+     <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px;">  
+      <div class="stat-card">  
+       <div class="stat-icon">  
+        👥  
+       </div>  
+       <div class="stat-value" id="dash-students">  
+        0  
+       </div>  
+       <div class="stat-label">  
+        طلاب  
+       </div>  
+      </div>  
+      <div class="stat-card">  
+       <div class="stat-icon">  
+        📚  
+       </div>  
+       <div class="stat-value" id="dash-tasks">  
+        0  
+       </div>  
+       <div class="stat-label">  
+        مهام  
+       </div>  
+      </div>  
+      <div class="stat-card">  
+       <div class="stat-icon">  
+        📝  
+       </div>  
+       <div class="stat-value" id="dash-exams">  
+        0  
+       </div>  
+       <div class="stat-label">  
+        اختبارات  
+       </div>  
+      </div>  
+     </div><!-- Quick Actions -->  
+     <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px; color: #1e293b;">الوصول السريع</h3>  
+     <div class="quick-actions">  
+      <div class="quick-action" data-goto="students">  
+       <div class="icon">  
+        👥  
+       </div>  
+       <div class="title">  
+        الطلاب  
+       </div>  
+      </div>  
+      <div class="quick-action" data-goto="research">  
+       <div class="icon">  
+        📚  
+       </div>  
+       <div class="title">  
+        البحوث  
+       </div>  
+      </div>  
+      <div class="quick-action" data-goto="exercises">  
+       <div class="icon">  
+        ✏️  
+       </div>  
+       <div class="title">  
+        التمارين  
+       </div>  
+      </div>  
+      <div class="quick-action" data-goto="exams">  
+       <div class="icon">  
+        📝  
+       </div>  
+       <div class="title">  
+        الاختبارات  
+       </div>  
+      </div>  
+      <div class="quick-action" data-goto="timetable">  
+       <div class="icon">  
+        📅  
+       </div>  
+       <div class="title">  
+        الجدول  
+       </div>  
+      </div>  
+      <div class="quick-action" data-goto="search">  
+       <div class="icon">  
+        🔍  
+       </div>  
+       <div class="title">  
+        بحث  
+       </div>  
+      </div>  
+     </div>  
+     <div class="card" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: none;">  
+      <p style="font-size: 13px; margin: 0; color: #92400e;">🔥 <strong>Firebase متصل:</strong> جميع البيانات مشتركة بين جميع المستخدمين!</p>  
+     </div>  
+    </div><!-- Students View -->  
+    <div id="view-students" class="view-content hidden">  
+     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">  
+      <h2 style="font-size: 20px; font-weight: 700; margin: 0; color: #1e293b;">👥 الطلاب</h2>  
+      <div id="role-indicator" class="role-badge">  
+       طالب  
+      </div>  
+     </div>  
+     <div id="students-list"></div>  
+    </div><!-- Research View -->  
+    <div id="view-research" class="view-content hidden">  
+     <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 16px; color: #1e293b;">📚 البحوث والواجبات</h2>  
+     <div id="research-list"></div>  
+    </div><!-- Exercises View -->  
+    <div id="view-exercises" class="view-content hidden">  
+     <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 16px; color: #1e293b;">✏️ التمارين</h2>  
+     <div id="exercises-list"></div>  
+    </div><!-- Exams View -->  
+    <div id="view-exams" class="view-content hidden">  
+     <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 16px; color: #1e293b;">📝 الاختبارات</h2>  
+     <div id="exams-list"></div>  
+    </div><!-- Timetable View -->  
+    <div id="view-timetable" class="view-content hidden">  
+     <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 16px; color: #1e293b;">📅 الجدول الدراسي</h2>  
+     <div id="timetable-list"></div>  
+    </div><!-- Search View -->  
+    <div id="view-search" class="view-content hidden">  
+     <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 16px; color: #1e293b;">🔍 بحث سريع</h2>  
+     <div class="form-group"><input type="text" id="search-text" class="form-input" placeholder="ابحث في العنوان أو الوصف...">  
+     </div>  
+     <div class="btn-group" style="margin-bottom: 16px;"><select id="search-subject" class="form-input" style="flex: 1;"> <option value="">جميع المواد</option> </select> <select id="search-type" class="form-input" style="flex: 1;"> <option value="">الكل</option> <option value="research">بحوث</option> <option value="exercise">تمارين</option> <option value="exam">اختبارات</option> <option value="timetable">جدول</option> </select>  
+     </div>  
+     <div id="search-results"></div>  
+    </div>  
+   </main><!-- FAB --> <button class="fab hidden" id="fab-btn">+</button> <!-- Bottom Navigation -->  
+   <nav class="bottom-nav"><button class="nav-item active" data-view="dashboard">  
+     <div class="icon">  
+      🏠  
+     </div>  
+     <div class="label">  
+      الرئيسية  
+     </div></button> <button class="nav-item" data-view="students">  
+     <div class="icon">  
+      👥  
+     </div>  
+     <div class="label">  
+      الطلاب  
+     </div></button> <button class="nav-item" data-view="research">  
+     <div class="icon">  
+      📚  
+     </div>  
+     <div class="label">  
+      البحوث  
+     </div></button> <button class="nav-item" data-view="exams">  
+     <div class="icon">  
+      📝  
+     </div>  
+     <div class="label">  
+      الاختبارات  
+     </div></button> <button class="nav-item" data-view="search">  
+     <div class="icon">  
+      🔍  
+     </div>  
+     <div class="label">  
+      بحث  
+     </div></button>  
+   </nav>  
+  </div><!-- Notifications Modal -->  
+  <div id="notif-modal" class="modal-overlay hidden">  
+   <div class="modal-content">  
+    <div class="modal-header">  
+     <h3 class="modal-title">🔔 الإشعارات</h3><button class="close-btn" id="close-notif-modal">×</button>  
+    </div>  
+    <div id="notif-list"></div><button class="btn btn-secondary" id="clear-notif-btn" style="margin-top: 16px;">مسح الإشعارات</button>  
+   </div>  
+  </div><!-- Add Item Modal -->  
+  <div id="add-modal" class="modal-overlay hidden">  
+   <div class="modal-content">  
+    <div class="modal-header">  
+     <h3 class="modal-title" id="modal-title">إضافة</h3><button class="close-btn" id="close-add-modal">×</button>  
+    </div>  
+    <form id="add-form">  
+     <div id="form-fields"></div>  
+     <div class="btn-group"><button type="submit" class="btn btn-primary" id="submit-btn">حفظ</button> <button type="button" class="btn btn-secondary" id="cancel-btn">إلغاء</button>  
+     </div>  
+    </form>  
+   </div>  
+  </div><!-- Admin Password Modal -->  
+  <div id="admin-modal" class="modal-overlay hidden">  
+   <div class="modal-content">  
+    <div class="modal-header">  
+     <h3 class="modal-title">🔐 وضع المدير</h3><button class="close-btn" id="close-admin-modal">×</button>  
+    </div>  
+    <p style="font-size: 13px; color: #64748b; margin-bottom: 16px;">هذا نموذج تجريبي - ليس آمناً للاستخدام الفعلي</p>  
+    <form id="admin-form">  
+     <div class="form-group"><label class="form-label">رمز المرور التجريبي</label> <input type="password" id="admin-password" class="form-input" placeholder="أدخل: admin123">  
+     </div>  
+     <p id="admin-error" class="hidden" style="color: #ef4444; font-size: 13px; margin-bottom: 12px;">❌ رمز المرور غير صحيح. جرب: admin123</p>  
+     <div class="btn-group"><button type="submit" class="btn btn-primary">دخول</button> <button type="button" class="btn btn-secondary" id="cancel-admin">إلغاء</button>  
+     </div>  
+    </form>  
+   </div>  
+  </div>  
+  <script>  
+    // Firebase Configuration  
+    const firebaseConfig = {  
+      apiKey: "AIzaSyD-XXWhbSO6TIiM697PYZYY1C1UZxdWRzw",  
+      authDomain: "mouradwahou-cea6c.firebaseapp.com",  
+      databaseURL: "https://mouradwahou-cea6c-default-rtdb.firebaseio.com",  
+      projectId: "mouradwahou-cea6c",  
+      storageBucket: "mouradwahou-cea6c.firebasestorage.app",  
+      messagingSenderId: "204515854414",  
+      appId: "1:204515854414:android:f060a7d15286d1d865db1f"  
+    };  firebase.initializeApp(firebaseConfig);  
+const database = firebase.database();  
+const dataRef = database.ref('schoolData');  
+
+// Default Config  
+const defaultConfig = {  
+  background_color: "#f8fafc",  
+  surface_color: "#ffffff",  
+  text_color: "#1e293b",  
+  primary_action_color: "#667eea",  
+  secondary_action_color: "#94a3b8",  
+  font_family: "Arial",  
+  font_size: 16,  
+  app_title: "School Connect",  
+  app_tagline: "Stay connected",  
+  welcome_message: "مرحباً بك",  
+  dashboard_description: "مركزك الموحد لجميع الأنشطة المدرسية"  
+};  
+
+// State  
+let allData = [];  
+let notifications = [];  
+let currentView = 'dashboard';  
+let isAdmin = false;  
+let isLoading = false;  
+let deleteConfirmTimers = {};  
+let currentFormType = '';  
+
+// Initialize  
+function initApp() {  
+  dataRef.on('value', (snapshot) => {  
+    const data = snapshot.val();  
+    allData = data ? Object.keys(data).map(key => ({ firebaseId: key, ...data[key] })) : [];  
+    renderCurrentView();  
+    updateSearchFilters();  
+    updateDashboardStats();  
+    updateSyncStatus(false);  
+  });  
+
+  database.ref('.info/connected').on('value', (snap) => {  
+    updateSyncStatus(!snap.val(), snap.val() ? 'متصل' : 'غير متصل');  
+  });  
+}  
+
+// Update Sync Status  
+function updateSyncStatus(syncing, message = 'متصل') {  
+  const indicator = document.getElementById('sync-indicator');  
+  const status = document.getElementById('sync-status');  
+  indicator.className = syncing ? 'sync-indicator syncing' : 'sync-indicator';  
+  status.textContent = message;  
+}  
+
+// Toast  
+function showToast(message, type = 'success') {  
+  const toast = document.createElement('div');  
+  toast.className = `toast ${type === 'error' ? 'error' : ''}`;  
+  toast.textContent = message;  
+  document.body.appendChild(toast);  
+  setTimeout(() => toast.remove(), 3000);  
+}  
+
+// Notifications  
+function addNotification(message) {  
+  notifications.unshift({ id: Date.now(), message, time: new Date().toLocaleString('ar-EG') });  
+  if (notifications.length > 20) notifications.pop();  
+  updateNotificationBadge();  
+}  
+
+function updateNotificationBadge() {  
+  const badge = document.getElementById('notif-badge');  
+  if (notifications.length > 0) {  
+    badge.textContent = notifications.length;  
+    badge.classList.remove('hidden');  
+  } else {  
+    badge.classList.add('hidden');  
+  }  
+}  
+
+// Dashboard Stats  
+function updateDashboardStats() {  
+  document.getElementById('dash-students').textContent = allData.filter(d => d.item_type === 'student').length;  
+  document.getElementById('dash-tasks').textContent = allData.filter(d => d.item_type === 'research').length;  
+  document.getElementById('dash-exams').textContent = allData.filter(d => d.item_type === 'exam').length;  
+}  
+
+// Navigation  
+document.querySelectorAll('.nav-item').forEach(btn => {  
+  btn.addEventListener('click', () => switchView(btn.dataset.view));  
+});  
+
+document.querySelectorAll('[data-goto]').forEach(el => {  
+  el.addEventListener('click', () => switchView(el.dataset.goto));  
+});  
+
+function switchView(view) {  
+  currentView = view;  
+    
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));  
+  const navBtn = document.querySelector(`[data-view="${view}"]`);  
+  if (navBtn) navBtn.classList.add('active');  
+    
+  document.querySelectorAll('.view-content').forEach(v => v.classList.add('hidden'));  
+  document.getElementById(`view-${view}`).classList.remove('hidden');  
+    
+  const fab = document.getElementById('fab-btn');  
+  const showFabViews = ['students', 'research', 'exercises', 'exams', 'timetable'];  
+  if (isAdmin && showFabViews.includes(view)) {  
+    fab.classList.remove('hidden');  
+  } else {  
+    fab.classList.add('hidden');  
+  }  
+    
+  renderCurrentView();  
+}  
+
+// Render Current View  
+function renderCurrentView() {  
+  switch(currentView) {  
+    case 'dashboard': updateDashboardStats(); break;  
+    case 'students': renderStudents(); break;  
+    case 'research': renderItems('research', 'research-list'); break;  
+    case 'exercises': renderItems('exercise', 'exercises-list'); break;  
+    case 'exams': renderItems('exam', 'exams-list'); break;  
+    case 'timetable': renderItems('timetable', 'timetable-list'); break;  
+  }  
+}  
+
+// Render Students  
+function renderStudents() {  
+  const students = allData.filter(d => d.item_type === 'student');  
+  const list = document.getElementById('students-list');  
+    
+  if (students.length === 0) {  
+    list.innerHTML = `  
+      <div class="empty-state">  
+        <div class="icon">👥</div>  
+        <div class="title">لا يوجد طلاب</div>  
+        <div class="subtitle">استخدم زر + لإضافة طالب جديد</div>  
+      </div>  
+    `;  
+    return;  
+  }  
+    
+  list.innerHTML = students.map(s => `  
+    <div class="list-item">  
+      <div class="list-item-header">  
+        <div class="list-item-badge">👤 طالب</div>  
+        ${isAdmin ? `<button class="btn btn-danger delete-btn" data-id="${s.firebaseId}" style="width: auto; padding: 8px 16px; font-size: 13px;">حذف</button>` : ''}  
+      </div>  
+      <div class="list-item-title">${s.name}</div>  
+      <div class="list-item-description">  
+        🆔 رقم الهوية: ${s.id_number}<br>  
+        📚 الصف: ${s.class_name}  
+      </div>  
+    </div>  
+  `).join('');  
+    
+  if (isAdmin) {  
+    document.querySelectorAll('.delete-btn').forEach(btn => {  
+      btn.addEventListener('click', () => deleteItem(btn.dataset.id, btn));  
+    });  
+  }  
+}  
+
+// Render Items  
+function renderItems(type, listId) {  
+  const items = allData.filter(d => d.item_type === type);  
+  const list = document.getElementById(listId);  
+    
+  const emptyMessages = {  
+    research: { icon: '📚', title: 'لا توجد بحوث', subtitle: 'استخدم زر + لإضافة بحث جديد' },  
+    exercise: { icon: '✏️', title: 'لا توجد تمارين', subtitle: 'استخدم زر + لإضافة تمرين جديد' },  
+    exam: { icon: '📝', title: 'لا توجد اختبارات', subtitle: 'استخدم زر + لإضافة اختبار جديد' },  
+    timetable: { icon: '📅', title: 'لا توجد حصص', subtitle: 'استخدم زر + لإضافة حصة جديدة' }  
+  };  
+    
+  if (items.length === 0) {  
+    const msg = emptyMessages[type];  
+    list.innerHTML = `  
+      <div class="empty-state">  
+        <div class="icon">${msg.icon}</div>  
+        <div class="title">${msg.title}</div>  
+        <div class="subtitle">${msg.subtitle}</div>  
+      </div>  
+    `;  
+    return;  
+  }  
+    
+  const icons = { research: '📚', exercise: '✏️', exam: '📝', timetable: '📅' };  
+    
+  list.innerHTML = items.map(item => {  
+    let urgentBadge = '';  
+    if (item.due_date) {  
+      const dueDate = new Date(item.due_date);  
+      const today = new Date();  
+      const daysLeft = Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24));  
+      if (daysLeft <= 3 && daysLeft >= 0) {  
+        urgentBadge = '<span class="urgent-badge">⚠️ عاجل!</span>';  
+      }  
+    }  
+      
+    return `  
+    <div class="list-item">  
+      <div class="list-item-header">  
+        <div class="list-item-badge">${icons[type]} ${item.subject}</div>  
+        ${isAdmin ? `<button class="btn btn-danger delete-btn" data-id="${item.firebaseId}" style="width: auto; padding: 8px 16px; font-size: 13px;">حذف</button>` : ''}  
+      </div>  
+      <div class="list-item-title">${item.title}</div>  
+      ${item.description ? `<div class="list-item-description">${item.description}</div>` : ''}  
+      <div class="list-item-footer">  
+        ${item.due_date ? `<span>📅 ${new Date(item.due_date).toLocaleDateString('ar-EG')}</span>` : '<span></span>'}  
+        ${urgentBadge}  
+      </div>  
+    </div>  
+  `}).join('');  
+    
+  if (isAdmin) {  
+    document.querySelectorAll('.delete-btn').forEach(btn => {  
+      btn.addEventListener('click', () => deleteItem(btn.dataset.id, btn));  
+    });  
+  }  
+}  
+
+// Delete Item  
+function deleteItem(firebaseId, buttonElement) {  
+  if (deleteConfirmTimers[firebaseId]) clearTimeout(deleteConfirmTimers[firebaseId]);  
+    
+  if (buttonElement.classList.contains('delete-confirm')) {  
+    performDelete(firebaseId, buttonElement);  
+    return;  
+  }  
+    
+  const originalText = buttonElement.textContent;  
+  buttonElement.textContent = 'تأكيد؟';  
+  buttonElement.classList.add('delete-confirm');  
+    
+  deleteConfirmTimers[firebaseId] = setTimeout(() => {  
+    buttonElement.textContent = originalText;  
+    buttonElement.classList.remove('delete-confirm');  
+    delete deleteConfirmTimers[firebaseId];  
+  }, 3000);  
+}  
+
+async function performDelete(firebaseId, buttonElement) {  
+  if (isLoading) return;  
+  isLoading = true;  
+    
+  buttonElement.innerHTML = 'جاري الحذف...<span class="loading-spinner"></span>';  
+  buttonElement.disabled = true;  
+  updateSyncStatus(true, 'جاري المزامنة...');  
+    
+  try {  
+    await dataRef.child(firebaseId).remove();  
+    showToast('✅ تم الحذف بنجاح');  
+    const item = allData.find(d => d.firebaseId === firebaseId);  
+    if (item) addNotification(`تم حذف: ${item.title || item.name}`);  
+  } catch (error) {  
+    showToast('❌ فشل الحذف', 'error');  
+    buttonElement.textContent = 'حذف';  
+    buttonElement.classList.remove('delete-confirm');  
+  }  
+    
+  isLoading = false;  
+  buttonElement.disabled = false;  
+  if (deleteConfirmTimers[firebaseId]) {  
+    clearTimeout(deleteConfirmTimers[firebaseId]);  
+    delete deleteConfirmTimers[firebaseId];  
+  }  
+}  
+
+// FAB Click  
+document.getElementById('fab-btn').addEventListener('click', () => {  
+  const formTypes = {  
+    students: { title: 'إضافة طالب', fields: [  
+      { id: 'name', label: 'الاسم', type: 'text', required: true },  
+      { id: 'id_number', label: 'رقم الهوية', type: 'text', required: true },  
+      { id: 'class_name', label: 'الصف', type: 'text', required: true }  
+    ]},  
+    research: { title: 'إضافة بحث', fields: [  
+      { id: 'subject', label: 'المادة', type: 'text', required: true },  
+      { id: 'title', label: 'العنوان', type: 'text', required: true },  
+      { id: 'description', label: 'الوصف', type: 'textarea', required: true },  
+      { id: 'due_date', label: 'تاريخ التسليم', type: 'date', required: true }  
+    ]},  
+    exercises: { title: 'إضافة تمرين', fields: [  
+      { id: 'subject', label: 'المادة', type: 'text', required: true },  
+      { id: 'title', label: 'العنوان', type: 'text', required: true },  
+      { id: 'description', label: 'الوصف', type: 'textarea', required: true }  
+    ]},  
+    exams: { title: 'إضافة اختبار', fields: [  
+      { id: 'subject', label: 'المادة', type: 'text', required: true },  
+      { id: 'title', label: 'العنوان', type: 'text', required: true },  
+      { id: 'description', label: 'الوصف', type: 'textarea', required: true },  
+      { id: 'due_date', label: 'التاريخ', type: 'date', required: true }  
+    ]},  
+    timetable: { title: 'إضافة حصة', fields: [  
+      { id: 'subject', label: 'المادة', type: 'text', required: true },  
+      { id: 'title', label: 'اليوم والوقت', type: 'text', required: true, placeholder: 'مثال: الأحد 8:00 - 9:00' },  
+      { id: 'description', label: 'ملاحظات', type: 'textarea', required: false }  
+    ]}  
+  };  
+    
+  const formConfig = formTypes[currentView];  
+  if (!formConfig) return;  
+    
+  currentFormType = currentView;  
+  document.getElementById('modal-title').textContent = formConfig.title;  
+    
+  const fieldsHtml = formConfig.fields.map(field => `  
+    <div class="form-group">  
+      <label class="form-label">${field.label}</label>  
+      ${field.type === 'textarea'   
+        ? `<textarea id="field-${field.id}" class="form-input" ${field.required ? 'required' : ''} rows="3" placeholder="${field.placeholder || ''}"></textarea>`  
+        : `<input type="${field.type}" id="field-${field.id}" class="form-input" ${field.required ? 'required' : ''} placeholder="${field.placeholder || ''}">`  
+      }  
+    </div>  
+  `).join('');  
+    
+  document.getElementById('form-fields').innerHTML = fieldsHtml;  
+  document.getElementById('add-modal').classList.remove('hidden');  
+});  
+
+// Form Submit  
+document.getElementById('add-form').addEventListener('submit', async (e) => {  
+  e.preventDefault();  
+  if (isLoading) return;  
+    
+  isLoading = true;  
+  const btn = document.getElementById('submit-btn');  
+  const originalText = btn.innerHTML;  
+  btn.innerHTML = 'جاري الحفظ...<span class="loading-spinner"></span>';  
+  btn.disabled = true;  
+    
+  updateSyncStatus(true, 'جاري المزامنة...');  
+    
+  const typeMap = {  
+    students: 'student',  
+    research: 'research',  
+    exercises: 'exercise',  
+    exams: 'exam',  
+    timetable: 'timetable'  
+  };  
+    
+  const data = {  
+    item_type: typeMap[currentFormType],  
+    created_at: new Date().toISOString()  
+  };  
+    
+  document.querySelectorAll('#form-fields input, #form-fields textarea').forEach(input => {  
+    const fieldId = input.id.replace('field-', '');  
+    data[fieldId] = input.value;  
+  });  
+    
+  try {  
+    await dataRef.push(data);  
+    showToast('✅ تمت الإضافة بنجاح');  
+    addNotification(`تمت إضافة: ${data.title || data.name}`);  
+    document.getElementById('add-modal').classList.add('hidden');  
+    document.getElementById('add-form').reset();  
+  } catch (error) {  
+    showToast('❌ فشلت الإضافة', 'error');  
+  }  
+    
+  isLoading = false;  
+  btn.innerHTML = originalText;  
+  btn.disabled = false;  
+});  
+
+// Modal Close  
+document.getElementById('close-add-modal').addEventListener('click', () => {  
+  document.getElementById('add-modal').classList.add('hidden');  
+  document.getElementById('add-form').reset();  
+});  
+
+document.getElementById('cancel-btn').addEventListener('click', () => {  
+  document.getElementById('add-modal').classList.add('hidden');  
+  document.getElementById('add-form').reset();  
+});  
+
+// Notifications Modal  
+document.getElementById('notif-bell').addEventListener('click', () => {  
+  const list = document.getElementById('notif-list');  
+    
+  if (notifications.length === 0) {  
+    list.innerHTML = `  
+      <div class="empty-state">  
+        <div class="icon">🔔</div>  
+        <div class="title">لا توجد إشعارات</div>  
+      </div>  
+    `;  
+  } else {  
+    list.innerHTML = notifications.map(n => `  
+      <div class="list-item">  
+        <div class="list-item-title" style="font-size: 14px;">${n.message}</div>  
+        <div class="list-item-footer">  
+          <span>⏰ ${n.time}</span>  
+        </div>  
+      </div>  
+    `).join('');  
+  }  
+    
+  document.getElementById('notif-modal').classList.remove('hidden');  
+});  
+
+document.getElementById('close-notif-modal').addEventListener('click', () => {  
+  document.getElementById('notif-modal').classList.add('hidden');  
+});  
+
+document.getElementById('clear-notif-btn').addEventListener('click', () => {  
+  notifications = [];  
+  updateNotificationBadge();  
+  document.getElementById('notif-list').innerHTML = `  
+    <div class="empty-state">  
+      <div class="icon">🔔</div>  
+      <div class="title">لا توجد إشعارات</div>  
+    </div>  
+  `;  
+  showToast('تم مسح الإشعارات');  
+});  
+
+// Admin Mode  
+document.getElementById('role-indicator').addEventListener('click', () => {  
+  if (!isAdmin) {  
+    document.getElementById('admin-modal').classList.remove('hidden');  
+  } else {  
+    isAdmin = false;  
+    updateAdminUI();  
+    showToast('تم تسجيل الخروج من وضع المدير');  
+  }  
+});  
+
+document.getElementById('admin-form').addEventListener('submit', (e) => {  
+  e.preventDefault();  
+  const password = document.getElementById('admin-password').value;  
+  if (password === 'admin123') {  
+    isAdmin = true;  
+    document.getElementById('admin-modal').classList.add('hidden');  
+    document.getElementById('admin-error').classList.add('hidden');  
+    document.getElementById('admin-password').value = '';  
+    updateAdminUI();  
+    showToast('✅ تم تسجيل الدخول كمدير');  
+    addNotification('تم تسجيل دخول المدير');  
+  } else {  
+    document.getElementById('admin-error').classList.remove('hidden');  
+  }  
+});  
+
+document.getElementById('close-admin-modal').addEventListener('click', () => {  
+  document.getElementById('admin-modal').classList.add('hidden');  
+  document.getElementById('admin-password').value = '';  
+  document.getElementById('admin-error').classList.add('hidden');  
+});  
+
+document.getElementById('cancel-admin').addEventListener('click', () => {  
+  document.getElementById('admin-modal').classList.add('hidden');  
+  document.getElementById('admin-password').value = '';  
+  document.getElementById('admin-error').classList.add('hidden');  
+});  
+
+function updateAdminUI() {  
+  const roleIndicator = document.getElementById('role-indicator');  
+  roleIndicator.textContent = isAdmin ? 'مدير' : 'طالب';  
+  roleIndicator.style.background = isAdmin ? 'rgba(239, 68, 68, 0.3)' : 'rgba(255,255,255,0.2)';  
+    
+  const fab = document.getElementById('fab-btn');  
+  const showFabViews = ['students', 'research', 'exercises', 'exams', 'timetable'];  
+  if (isAdmin && showFabViews.includes(currentView)) {  
+    fab.classList.remove('hidden');  
+  } else {  
+    fab.classList.add('hidden');  
+  }  
+    
+  renderCurrentView();  
+}  
+
+// Search  
+function updateSearchFilters() {  
+  const subjects = [...new Set(allData.filter(d => d.subject).map(d => d.subject))];  
+  const searchSubject = document.getElementById('search-subject');  
+  const currentValue = searchSubject.value;  
+  searchSubject.innerHTML = '<option value="">جميع المواد</option>' +   
+    subjects.map(s => `<option value="${s}">${s}</option>`).join('');  
+  searchSubject.value = currentValue;  
+}  
+
+function performSearch() {  
+  const text = document.getElementById('search-text').value.toLowerCase();  
+  const subject = document.getElementById('search-subject').value;  
+  const type = document.getElementById('search-type').value;  
+    
+  let results = allData.filter(d => d.item_type !== 'student');  
+    
+  if (text) {  
+    results = results.filter(d =>   
+      (d.title && d.title.toLowerCase().includes(text)) ||  
+      (d.description && d.description.toLowerCase().includes(text)) ||  
+      (d.subject && d.subject.toLowerCase().includes(text))  
+    );  
+  }  
+    
+  if (subject) results = results.filter(d => d.subject === subject);  
+  if (type) results = results.filter(d => d.item_type === type);  
+    
+  const list = document.getElementById('search-results');  
+    
+  if (results.length === 0) {  
+    list.innerHTML = `  
+      <div class="empty-state">  
+        <div class="icon">🔍</div>  
+        <div class="title">لم يتم العثور على نتائج</div>  
+        <div class="subtitle">جرب تغيير معايير البحث</div>  
+      </div>  
+    `;  
+    return;  
+  }  
+    
+  const typeLabels = {  
+    research: '📚 بحث',  
+    exercise: '✏️ تمرين',  
+    exam: '📝 اختبار',  
+    timetable: '📅 جدول'  
+  };  
+    
+  list.innerHTML = results.map(r => `  
+    <div class="list-item">  
+      <div class="list-item-header">  
+        <div class="list-item-badge">${r.subject}</div>  
+        <span style="font-size: 12px; color: #94a3b8;">${typeLabels[r.item_type]}</span>  
+      </div>  
+      <div class="list-item-title">${r.title}</div>  
+      ${r.description ? `<div class="list-item-description">${r.description}</div>` : ''}  
+      ${r.due_date ? `<div class="list-item-footer"><span>📅 ${new Date(r.due_date).toLocaleDateString('ar-EG')}</span></div>` : ''}  
+    </div>  
+  `).join('');  
+}  
+
+document.getElementById('search-text').addEventListener('input', performSearch);  
+document.getElementById('search-subject').addEventListener('change', performSearch);  
+document.getElementById('search-type').addEventListener('change', performSearch);  
+
+// Element SDK  
+async function onConfigChange(config) {  
+  const baseSize = config.font_size || defaultConfig.font_size;  
+  const customFont = config.font_family || defaultConfig.font_family;  
+  const fontFamily = `${customFont}, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;  
+    
+  document.body.style.fontFamily = fontFamily;  
+  document.body.style.fontSize = `${baseSize}px`;  
+    
+  document.getElementById('app-title').textContent = config.app_title || defaultConfig.app_title;  
+  document.getElementById('app-tagline').textContent = config.app_tagline || defaultConfig.app_tagline;  
+  document.getElementById('welcome-message').textContent = '👋 ' + (config.welcome_message || defaultConfig.welcome_message);  
+  document.getElementById('dashboard-description').textContent = config.dashboard_description || defaultConfig.dashboard_description;  
+    
+  const bgColor = config.background_color || defaultConfig.background_color;  
+  const surfaceColor = config.surface_color || defaultConfig.surface_color;  
+  const textColor = config.text_color || defaultConfig.text_color;  
+  const primaryColor = config.primary_action_color || defaultConfig.primary_action_color;  
+    
+  document.querySelector('.app-container').style.background = bgColor;  
+  document.querySelectorAll('.card, .list-item, .quick-action, .modal-content').forEach(el => {  
+    el.style.background = surfaceColor;  
+    el.style.color = textColor;  
+  });  
+    
+  document.querySelectorAll('.btn-primary, .fab').forEach(el => {  
+    el.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}dd 100%)`;  
+  });  
+}  
+
+if (window.elementSdk) {  
+  window.elementSdk.init({  
+    defaultConfig,  
+    onConfigChange,  
+    mapToCapabilities: (config) => ({  
+      recolorables: [  
+        {  
+          get: () => config.background_color || defaultConfig.background_color,  
+          set: (value) => {  
+            config.background_color = value;  
+            window.elementSdk.setConfig({ background_color: value });  
+          }  
+        },  
+        {  
+          get: () => config.surface_color || defaultConfig.surface_color,  
+          set: (value) => {  
+            config.surface_color = value;  
+            window.elementSdk.setConfig({ surface_color: value });  
+          }  
+        },  
+        {  
+          get: () => config.text_color || defaultConfig.text_color,  
+          set: (value) => {  
+            config.text_color = value;  
+            window.elementSdk.setConfig({ text_color: value });  
+          }  
+        },  
+        {  
+          get: () => config.primary_action_color || defaultConfig.primary_action_color,  
+          set: (value) => {  
+            config.primary_action_color = value;  
+            window.elementSdk.setConfig({ primary_action_color: value });  
+          }  
+        }  
+      ],  
+      borderables: [],  
+      fontEditable: {  
+        get: () => config.font_family || defaultConfig.font_family,  
+        set: (value) => {  
+          config.font_family = value;  
+          window.elementSdk.setConfig({ font_family: value });  
+        }  
+      },  
+      fontSizeable: {  
+        get: () => config.font_size || defaultConfig.font_size,  
+        set: (value) => {  
+          config.font_size = value;  
+          window.elementSdk.setConfig({ font_size: value });  
+        }  
+      }  
+    }),  
+    mapToEditPanelValues: (config) => new Map([  
+      ["app_title", config.app_title || defaultConfig.app_title],  
+      ["app_tagline", config.app_tagline || defaultConfig.app_tagline],  
+      ["welcome_message", config.welcome_message || defaultConfig.welcome_message],  
+      ["dashboard_description", config.dashboard_description || defaultConfig.dashboard_description]  
+    ])  
+  });  
+}  
+
+initApp();
+
+  </script>  
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a33210041bbe16b',t:'MTc2MzkyNjcyNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>  
+</html>
